@@ -1,3 +1,5 @@
+First of all, requires the game "Dressmaker" from the publisher "Free Lives"
+
 # Tutorial for how to use this mod
 Step 1.) Download BepInEx.zip and dressmaker.apworld from [here](https://github.com/Cocoayashi/DressmakerArchipelago/releases/tag/v0.2.2)
 
