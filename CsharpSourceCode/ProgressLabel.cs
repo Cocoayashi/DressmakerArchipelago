@@ -22,7 +22,9 @@ namespace DressmakerArchipelago
         {
             bool shouldShow = currentScene == GameManager.Scene.FrontDesk
                               && !string.IsNullOrEmpty(LocationChecks.progressString)
-                              && (LocationChecks.goalChoice == 0 || LocationChecks.goalChoice == 1);
+                              && (SlotData.goalChoice == LocationChecks.PATTERN_GOAL
+                                  || SlotData.goalChoice == LocationChecks.FABRIC_GOAL
+                                  || SlotData.goalChoice == LocationChecks.ALL_COMMISSIONS_GOAL);
 
 
             if (box == null)

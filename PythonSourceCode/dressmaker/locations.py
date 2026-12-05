@@ -91,8 +91,7 @@ LOCATION_NAME_TO_ID = (  STORY_QUEST_LOCATIONS
                         | CHARACTER_FRIENDSHIP_LOCATIONS
                         | FABRIC_LOCATIONS )
 NO_STORY_LOCATION_NAME_TO_ID = ( PATTERN_LOCATIONS
-                        | CHARACTER_FRIENDSHIP_LOCATIONS
-                        | FABRIC_LOCATIONS )
+                        | CHARACTER_FRIENDSHIP_LOCATIONS )
 
 class DressmakerLocation(Location):
     game = "Dressmaker"
@@ -117,9 +116,6 @@ def create_regular_locations(world: DressmakerWorld) -> None:
             quest_name = quest_location.split("/")[-1]
         region = world.get_region("Region: " + quest_name)
         region_location = get_location_names_with_ids([quest_location])
-        region.add_event(
-            quest_location, quest_name, location_type=DressmakerLocation, item_type=items.DressmakerItem
-        )
         region.add_locations(region_location, DressmakerLocation)
         location = world.get_location(quest_location)
         count+=1
@@ -138,8 +134,9 @@ def create_regular_locations(world: DressmakerWorld) -> None:
         location = world.get_location(reputation_name)
         if ' 4' in reputation_name or ' 5' in reputation_name or ' 3' in reputation_name:
             location.progress_type = LocationProgressType.EXCLUDED
-    workshop_locations = get_location_names_with_ids(NO_STORY_LOCATION_NAME_TO_ID
-    )
+    workshop_locations = get_location_names_with_ids(list(NO_STORY_LOCATION_NAME_TO_ID))
+    if world.options.fabricsanity:
+        workshop_locations |= get_location_names_with_ids(list(FABRIC_LOCATIONS))
     workshop.add_locations(workshop_locations, DressmakerLocation)
 
 

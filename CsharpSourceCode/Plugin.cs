@@ -153,14 +153,24 @@ public class Plugin : BaseUnityPlugin
             isCorrectServer = false;
             return;
         }
+        // Checked before saving, so the save isn't tied to it
+        if (!SlotData.Load(((LoginSuccessful)login).SlotData))
+        {
+            SingletonBehaviour<NotificationHandler>.Instance.ShowNotification(
+                "This seed was made with an older Dressmaker apworld. Please generate a new one.");
+            Logger.LogError("Outdated seed: slot data is missing settings");
+            isCorrectServer = false;
+            await session.Socket.DisconnectAsync();
+            return;
+        }
         playerJson.seed = session.RoomState.Seed;
         playerJson.SaveFile();
         Logger.LogInfo("Connection Success!");
         SingletonBehaviour<NotificationHandler>.Instance.ShowNotification("Connected to archipelago");
         isConnected = true;
-        await LocationChecks.CheckCompletion();
 
         GetLocations();
+        LocationChecks.CheckCompletion();
         await FindReachedLocations();
 
     }
@@ -188,6 +198,8 @@ public class Plugin : BaseUnityPlugin
 
     private static void GetLocations()
     {
+        LocationChecks.allLocations.Clear();
+        LocationChecks.commissionLocations.Clear();
         foreach (long id in Plugin.session.Locations.AllLocations)
         {
             string itemName = "";
@@ -202,6 +214,17 @@ public class Plugin : BaseUnityPlugin
                 itemName = fullName;
             }
             LocationChecks.allLocations[itemName] = id;
+
+            if (fullName.StartsWith("Complete Story Quest: ") || fullName.StartsWith("Complete Pigeon Quest: "))
+            {
+                LocationChecks.commissionLocations.Add(itemName);
+            }
+            else if (fullName.Equals("Complete Final Commission"))
+            {
+                // The game calls the final commission FinalQuest
+                LocationChecks.allLocations["FinalQuest"] = id;
+                LocationChecks.commissionLocations.Add("FinalQuest");
+            }
         }
     }
 
@@ -212,17 +235,12 @@ public class Plugin : BaseUnityPlugin
 
     private void OnGUI()
     {
-        //if (isRetry && keepRetrying)
-        //{
-
-        //    if (GUI.Button(new Rect(10, 100, 170, 30), "Stop attempting connection"))
-        //    {
-        //        keepRetrying = false;
-        //    }
-        //}
-        if (GUI.Button(new Rect(10, 100, 170, 30), "Stop attempting connection"))
+        if (isRetry && keepRetrying)
         {
-            GetDump.GetDressmakerDump();
+            if (GUI.Button(new Rect(10, 100, 170, 30), "Stop attempting connection"))
+            {
+                keepRetrying = false;
+            }
         }
 
     }

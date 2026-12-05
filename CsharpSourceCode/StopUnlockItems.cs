@@ -3,14 +3,14 @@ using System.Reflection;
 namespace DressmakerArchipelago
 {
 
-/*    [HarmonyPatch]
+    [HarmonyPatch]
     public class StopUnlockMods
     {
         public static MethodBase TargetMethod()
         {
             return AccessTools.Method(AccessTools.TypeByName("DressmakerMods.FabricAvailability"), "RestoreEarnedUnlocks");
         }
-        [HarmonyPrefix] 
+        [HarmonyPrefix]
         public static bool StopModdedUnlocks()
         {
             Plugin.Logger.LogInfo("Skipped Modded Unlocks");
@@ -48,7 +48,7 @@ namespace DressmakerArchipelago
             }
 
             int accessoryLevel = 50;
-            Plugin.Logger.LogInfo("Prestige Unlock " + accessoryLevel+ " accessories");
+            Plugin.Logger.LogInfo("Prestige Unlock " + accessoryLevel + " accessories");
             AccessoryDefinition[] allAccessoryDefinitions = AccessoryDefinition.AllAccessoryDefinitions;
             foreach (AccessoryDefinition accessoryDefinition in allAccessoryDefinitions)
             {
@@ -93,5 +93,5 @@ namespace DressmakerArchipelago
 
             return false;
         }
-    }*/
+    }
 }

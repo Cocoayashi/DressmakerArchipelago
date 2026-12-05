@@ -38,6 +38,10 @@ namespace DressmakerArchipelago
                     {
                         TryAddFabric(itemName, source);
                     }
+                    else if (itemName.StartsWith("Fabric Bundle "))
+                    {
+                        TryAddFabricBundle(itemName, source);
+                    }
                     else if (itemName.StartsWith("Pattern: "))
                     {
                         TryAddPattern(itemName, source);
@@ -81,9 +85,10 @@ namespace DressmakerArchipelago
             {
                 Plugin.playerJson.goldCount++;
                 Plugin.playerJson.SaveFile();
-                SingletonBehaviour<GameManager>.Instance.AddGold(50);
-                SingletonBehaviour<NotificationHandler>.Instance.ShowNotification("50 gold given" + source);
-                Plugin.Logger.LogInfo("50 Gold given");
+                int goldAmount = SlotData.goldAmount;
+                SingletonBehaviour<GameManager>.Instance.AddGold(goldAmount);
+                SingletonBehaviour<NotificationHandler>.Instance.ShowNotification(goldAmount + " gold given" + source);
+                Plugin.Logger.LogInfo(goldAmount + " Gold given");
                 return;
             }
             Plugin.Logger.LogInfo("Gold skipped");
@@ -115,6 +120,30 @@ namespace DressmakerArchipelago
         private static bool TryAddFabric(string itemName, string source)
         {
             string internalName = itemName.Substring(itemName.LastIndexOf('/') + 1);
+            if (!UnlockFabric(internalName)) return false;
+            SingletonBehaviour<NotificationHandler>.Instance.ShowNotification(internalName + " unlocked" + source);
+            return true;
+        }
+
+        private static void TryAddFabricBundle(string bundleName, string source)
+        {
+            if (!SlotData.fabricBundles.TryGetValue(bundleName, out var fabricNames))
+            {
+                Plugin.Logger.LogError(bundleName + " is not in the slot data");
+                return;
+            }
+            int newlyUnlocked = fabricNames.Count(UnlockFabric);
+            if (newlyUnlocked == 0)
+            {
+                Plugin.Logger.LogInfo(bundleName + " skipped, already unlocked");
+                return;
+            }
+            SingletonBehaviour<NotificationHandler>.Instance.ShowNotification(
+                $"{bundleName}: {newlyUnlocked} fabrics unlocked{source}");
+        }
+
+        private static bool UnlockFabric(string internalName)
+        {
             Fabric fabricToUnlock = Fabric.AllFabrics.FirstOrDefault(x => x.name.Equals(internalName));
             if (fabricToUnlock == null)
             {
@@ -124,12 +153,10 @@ namespace DressmakerArchipelago
             if (PlayerProgress.Current.unlockedFabrics.Contains(fabricToUnlock))
             {
                 Plugin.Logger.LogWarning("Fabric inserted already: " + internalName);
-
                 return false;
             }
 
             PlayerProgress.Current.unlockedFabrics.Add(fabricToUnlock);
-            SingletonBehaviour<NotificationHandler>.Instance.ShowNotification(internalName + " unlocked" + source);
             Plugin.Logger.LogInfo(internalName + " unlocked");
             return true;
         }

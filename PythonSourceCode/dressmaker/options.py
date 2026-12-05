@@ -1,13 +1,14 @@
 from dataclasses import dataclass
 
-from Options import Choice, OptionGroup, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DefaultOnToggle, OptionGroup, PerGameCommonOptions, Range
 
 
 class GoalChoice(Choice):
     """
     Goal choices in order of how hard and long they take:
-    Pattern percentage: use a certain % of patterns in dresses to win. There are 157 patterns.
-    Fabric percentage: use a certain % of fabrics in dresses to win. There are 363 fabrics.
+    Pattern percentage: use a certain % of patterns in dresses to win. There are 163 patterns.
+    Fabric percentage: use a certain % of fabrics in dresses to win. There are 573 fabrics.
+    Needs fabricsanity on.
     Story: Complete the final 54th commission.
     Complete EVERY commission: There's 78 of these bad boys, choose this one if you
     REALLY want another 35+ hour playthrough. This one adds 24 pigeon commissions.
@@ -81,13 +82,34 @@ class StartingCollars(Range):
 class StartingFabrics(Range):
     """
     How many fabrics you want to start unlocked with.
+    5 of them are always black fabrics.
     """
 
     display_name = "Starting Amount of fabrics"
 
-    range_start = 24
-    range_end = 100
-    default = 30
+    range_start = 36
+    range_end = 150
+    default = 45
+
+class Fabricsanity(DefaultOnToggle):
+    """
+    On: using each fabric in a dress is a check, and fabrics are received one at a time.
+    Off: fabrics are not checks. You receive them in bundles of 10 instead.
+    The fabric goal needs this on.
+    """
+
+    display_name = "Fabricsanity"
+
+class GoldAmount(Range):
+    """
+    How much gold each Gold filler item gives.
+    """
+
+    display_name = "Gold per Gold Item"
+
+    range_start = 10
+    range_end = 1000
+    default = 50
 
 @dataclass
 class DressmakerOptions(PerGameCommonOptions):
@@ -98,6 +120,8 @@ class DressmakerOptions(PerGameCommonOptions):
     starting_sleeves: StartingSleeves
     starting_collars: StartingCollars
     starting_fabrics: StartingFabrics
+    fabricsanity: Fabricsanity
+    gold_amount: GoldAmount
 
 
 option_groups = [
@@ -108,6 +132,10 @@ option_groups = [
     OptionGroup(
         "Starting Options",
         [StartingBodices, StartingSkirts, StartingSleeves, StartingCollars, StartingFabrics],
+    ),
+    OptionGroup(
+        "Item Options",
+        [Fabricsanity, GoldAmount],
     ),
 ]
 

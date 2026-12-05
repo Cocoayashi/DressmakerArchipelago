@@ -1,7 +1,8 @@
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, TextIO
 
 # Imports of base Archipelago modules must be absolute.
+from Options import OptionError
 from worlds.AutoWorld import World
 
 # Imports of your world's files must be relative.
@@ -50,6 +51,12 @@ class DressmakerWorld(World):
     # Our world class must have certain functions ("steps") that get called during generation.
     # The main ones are: create_regions, set_rules, create_items.
     # For better structure and readability, we put each of these in their own file.
+    def generate_early(self) -> None:
+        self.fabric_bundles: dict[str, list[str]] = {}
+        if (self.options.goal_choice == dressmaker_options.GoalChoice.option_fabric
+                and not self.options.fabricsanity):
+            raise OptionError(f"Dressmaker player {self.player_name}: the fabric goal needs fabricsanity turned on.")
+
     def create_regions(self) -> None:
         regions.create_and_connect_regions(self)
         locations.create_all_locations(self)
@@ -78,6 +85,19 @@ class DressmakerWorld(World):
     # slot_data is just a dictionary using basic types, that will be converted to json when sent to the client.
     def fill_slot_data(self) -> Mapping[str, Any]:
         # If you need access to the player's chosen options on the client side, there is a helper for that.
-        return self.options.as_dict(
-            "goal_choice", "goal_percentage"
-        )
+        slot_data = dict(self.options.as_dict(
+            "goal_choice", "goal_percentage", "fabricsanity", "gold_amount"
+        ))
+        # Mod looks fabrics up by internal name
+        slot_data["fabric_bundles"] = {
+            bundle: [items.internal_name(fabric) for fabric in fabrics]
+            for bundle, fabrics in self.fabric_bundles.items()
+        }
+        return slot_data
+
+    def write_spoiler(self, spoiler_handle: TextIO) -> None:
+        if not self.fabric_bundles:
+            return
+        spoiler_handle.write(f"\n\nFabric bundles ({self.player_name}):\n")
+        for bundle, fabrics in self.fabric_bundles.items():
+            spoiler_handle.write(f"\n{bundle}: {', '.join(fabrics)}\n")

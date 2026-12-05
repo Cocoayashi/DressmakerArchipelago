@@ -16,11 +16,10 @@ namespace DressmakerArchipelago
 
         internal static bool locationNeedsChecked = false;
         internal static Dictionary<string, long> allLocations = new Dictionary<string, long>();
+        // Internal quest names of every commission location
+        internal static HashSet<string> commissionLocations = new HashSet<string>();
         internal static string progressString = string.Empty;
         internal static QuestState completedQuest = null;
-        internal static int goalPercentage = 75;
-        
-        internal static int goalChoice = -1;
         internal static int prestigeLevel;
 
         internal async static void DressLocationCheck()
@@ -32,30 +31,18 @@ namespace DressmakerArchipelago
 
             await CheckPatterns();
             await CheckFabrics();
-            await CheckCompletion();
+            CheckCompletion();
             await PrestigeLocationCheck();
 
         }
 
-        public static async Task CheckCompletion()
+        public static void CheckCompletion()
         {
             if (!Plugin.isConnected)
             {
                 return;
             }
-            Dictionary<string, object> dataStorage = await Plugin.session.DataStorage.GetSlotDataAsync();
-            if (!dataStorage.TryGetValue("goal_choice", out object goalChoiceObject))
-            {
-                return;
-            }
-            if (!dataStorage.TryGetValue("goal_percentage", out object goalPercentageObject))
-            {
-                return;
-            }
-            
-            int.TryParse(goalPercentageObject.ToString(), out goalPercentage);
-            int.TryParse(goalChoiceObject.ToString(), out goalChoice);
-            switch (goalChoice)
+            switch (SlotData.goalChoice)
             {
 
                 case PATTERN_GOAL:
@@ -68,12 +55,21 @@ namespace DressmakerArchipelago
                     CheckCompletedFinalQuest();
                     break;
                 case ALL_COMMISSIONS_GOAL:
-                    if (Plugin.playerJson.allLocationsReached.ToList().Where(x => x.Contains("Complete")).Count() >= 77)
-                    {
-                        SendVictoryCheck();
-                    }
+                    CheckAllCommissions();
                     break;
 
+            }
+        }
+
+        private static void CheckAllCommissions()
+        {
+            int total = commissionLocations.Count;
+            if (total == 0) return;
+            int current = Plugin.playerJson.allLocationsReached.Count(commissionLocations.Contains);
+            progressString = $"{current} / {total} commissions";
+            if (current >= total)
+            {
+                SendVictoryCheck();
             }
         }
 
@@ -94,9 +90,9 @@ namespace DressmakerArchipelago
             int percent = current * 100 / total;
 
             progressString =
-                    $"{current} / {total} of {goalType} ({percent}, goal {goalPercentage}%";
+                    $"{current} / {total} of {goalType} ({percent}%, goal {SlotData.goalPercentage}%)";
 
-            int needed = total * goalPercentage / 100;
+            int needed = total * SlotData.goalPercentage / 100;
             if (current >= needed)
             {
                 SendVictoryCheck();
@@ -123,11 +119,8 @@ namespace DressmakerArchipelago
             }
             string locationName = completedQuest.questDefinition.name;
             RememberCheck(locationName);
+            // FinalQuest is mapped to its location in GetLocations
             allLocations.TryGetValue(locationName, out long locationID);
-            if (locationName.Equals("FinalQuest"))
-            {
-                allLocations.TryGetValue("Complete Final Commission", out locationID);
-            }
             try
             {
                 await Plugin.session.Locations.CompleteLocationChecksAsync(locationID);
@@ -190,6 +183,7 @@ namespace DressmakerArchipelago
 
         private async static Task CheckFabrics()
         {
+            if (!SlotData.fabricsanity) return;
             List<PanelState> panelStates = new List<PanelState>();
             try
             {
