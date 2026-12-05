@@ -43,7 +43,7 @@ namespace DressmakerArchipelago
             File.Delete(PlayerJson.filepath);
         }
     }
-    [HarmonyPatch(typeof(PlayerProgress), "RecordCompletedQuest")]
+    [HarmonyPatch(typeof(PlayerProgress), "SealAndRecord")]
     public class CompleteQuest
     {
         [HarmonyPostfix]

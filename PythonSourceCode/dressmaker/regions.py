@@ -20,12 +20,12 @@ def create_and_connect_regions(world: DressmakerWorld) -> None:
         if quests == "Complete Final Commission":
             quest_name = "FinalQuest"
         else:
-            quest_name = quests.split("/")[-1]
+            quest_name = quests['name'].split("/")[-1]
         region_name = "Region: " + quests['name']
         quest_region = Region(region_name, world.player, world.multiworld)
         previous_region = world.get_region(previous_name)
         world.multiworld.regions += [quest_region]
-        previous_region.connect(quest_region, previous_name+" to "+ region_name, Has(quest_name))
+        previous_region.connect(quest_region, previous_name+" to "+ region_name)
         previous_name = "Region: " + quests['name']
     region_name = "Region: "+DRESSMAKER_DATA['finalQuestInfo']['name']
     final_region = Region(region_name, world.player, world.multiworld)

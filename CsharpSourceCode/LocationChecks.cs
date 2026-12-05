@@ -94,7 +94,7 @@ namespace DressmakerArchipelago
             int percent = current * 100 / total;
 
             progressString =
-                    $"{current} / {total} of {goalType} {percent}%";
+                    $"{current} / {total} of {goalType} ({percent}, goal {goalPercentage}%";
 
             int needed = total * goalPercentage / 100;
             if (current >= needed)

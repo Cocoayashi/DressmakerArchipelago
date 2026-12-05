@@ -3,7 +3,7 @@ using System.Reflection;
 namespace DressmakerArchipelago
 {
 
-    [HarmonyPatch]
+/*    [HarmonyPatch]
     public class StopUnlockMods
     {
         public static MethodBase TargetMethod()
@@ -93,5 +93,5 @@ namespace DressmakerArchipelago
 
             return false;
         }
-    }
+    }*/
 }

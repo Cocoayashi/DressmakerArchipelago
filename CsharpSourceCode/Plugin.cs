@@ -212,15 +212,18 @@ public class Plugin : BaseUnityPlugin
 
     private void OnGUI()
     {
-        if (isRetry && keepRetrying)
+        //if (isRetry && keepRetrying)
+        //{
+
+        //    if (GUI.Button(new Rect(10, 100, 170, 30), "Stop attempting connection"))
+        //    {
+        //        keepRetrying = false;
+        //    }
+        //}
+        if (GUI.Button(new Rect(10, 100, 170, 30), "Stop attempting connection"))
         {
-
-            if (GUI.Button(new Rect(10, 100, 170, 30), "Stop attempting connection"))
-            {
-                keepRetrying = false;
-            }
+            GetDump.GetDressmakerDump();
         }
-
 
     }
 
