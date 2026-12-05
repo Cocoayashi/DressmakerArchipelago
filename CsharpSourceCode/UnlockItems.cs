@@ -1,10 +1,8 @@
 ﻿using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.Models;
 using Framework;
-using HarmonyLib;
 using System.Collections.Concurrent;
 using System.Linq;
-using System.Reflection;
 
 namespace DressmakerArchipelago
 {
@@ -27,8 +25,10 @@ namespace DressmakerArchipelago
 
         internal static void UnlockQueue()
         {
+            bool receivedAny = false;
             while (itemsAddQueue.TryDequeue(out ItemInfo item))
             {
+                receivedAny = true;
                 string itemName = item.ItemName;
                 string source = DescribeSource(item);
                 try
@@ -59,13 +59,10 @@ namespace DressmakerArchipelago
                 {
                     Plugin.Logger.LogError(ex.Message);
                 }
-                finally
-                {
-                    MethodInfo method = AccessTools.Method(typeof(Sketchbook), "RecreateTexture");
-                    method.Invoke(SingletonBehaviour<Sketchbook>.Instance, new object[] { true });
-                    SingletonBehaviour<Sketchbook>.Instance.UpdateDisplay();
-                    
-                }
+            }
+            if (receivedAny)
+            {
+                SketchbookRefresher.Refresh();
             }
         }
 

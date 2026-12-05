@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using System.Collections.Generic;
 using System.Reflection;
 namespace DressmakerArchipelago
 {
@@ -79,6 +80,40 @@ namespace DressmakerArchipelago
             }
             Plugin.Logger.LogInfo("Skipped Relationship unlocks!");
 
+            return false;
+        }
+    }
+
+    // Level-up popups list nothing, so no unlock showcase plays
+    [HarmonyPatch(typeof(PlayerProgress), nameof(PlayerProgress.FabricsUnlockedBetween))]
+    public class HideReputationFabricUnlocks
+    {
+        [HarmonyPrefix]
+        public static bool ReturnNoFabrics(ref List<Fabric> __result)
+        {
+            __result = new List<Fabric>();
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(PlayerProgress), nameof(PlayerProgress.AccessoriesUnlockedBetween))]
+    public class HideReputationAccessoryUnlocks
+    {
+        [HarmonyPrefix]
+        public static bool ReturnNoAccessories(ref List<AccessoryDefinition> __result)
+        {
+            __result = new List<AccessoryDefinition>();
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(PlayerProgress), nameof(PlayerProgress.PatternsUnlockedBetween))]
+    public class HideFriendshipPatternUnlocks
+    {
+        [HarmonyPrefix]
+        public static bool ReturnNoPatterns(ref List<GarmentComponent> __result)
+        {
+            __result = new List<GarmentComponent>();
             return false;
         }
     }
